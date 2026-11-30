@@ -1,5 +1,7 @@
 # NAIS Kafka
 
+Huge README update to test release notes via PR change.
+
 A small demo of Kafka and OpenTelemetry on the Novari NAIS platform. A
 **Naisjob** publishes sensor readings to Kafka every two minutes, a
 **Kotlin / Spring Boot** consumer reads them, and a **React** frontend shows
