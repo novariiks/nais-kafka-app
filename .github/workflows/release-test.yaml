@@ -1,0 +1,38 @@
+name: Test releases
+
+# TEMPORARY (FLA-2218): creates pre-releases for all three apps on pushes to the POC
+# branch, without building or deploying. Remove before merging.
+on:
+  push:
+    branches: [FLA-2218-poc-gh-cli-release-mgmt]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-test
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      # Same format as nais/docker-build-push: UTC date and time, then the short commit.
+      - id: tag
+        run: echo "tag=$(date -u +%Y.%m.%d-%H.%M)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: tag
+    strategy:
+      matrix:
+        app: [producer, consumer, frontend]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yaml
+    with:
+      app: ${{ matrix.app }}
+      tag: ${{ needs.tag.outputs.tag }}
+      prerelease: true
